@@ -1,5 +1,5 @@
 #import "utils.typ": (
-  and_then, error, global-name, global-prefix, hash, map, map_if, map_or,
+  and-then, error, global-name, global-prefix, hash, map, map-if, map-or,
 )
 
 #let global-state = state(
@@ -141,12 +141,12 @@
   if env.group and group == none {
     error("env '" + identifier + "' requires a group to be specified")
   }
-  let group = and_then(env.group, group)
+  let group = and-then(env.group, group)
 
   // Unique figure kind for this env.
   let kind = global-name(
     "kind",
-    map_or(group, x => identifier + "#" + group, identifier),
+    map-or(group, x => identifier + "#" + group, identifier),
     "question",
   )
 
@@ -155,7 +155,7 @@
   show figure.where(kind: kind): set block(breakable: true)
 
   // Layout each of the questions.
-  for item in map_if(
+  for item in map-if(
     final-state.items.at(identifier),
     env.group,
     x => x.at(group, default: ()),
@@ -216,12 +216,12 @@
   if env.group and group == none {
     error("env '" + identifier + "' requires a group to be specified")
   }
-  let group = and_then(env.group, group)
+  let group = and-then(env.group, group)
 
   // Unique figure kind for this env.
   let kind = global-name(
     "kind",
-    map_or(group, x => identifier + "#" + group, identifier),
+    map-or(group, x => identifier + "#" + group, identifier),
     "solution",
   )
 
@@ -230,7 +230,7 @@
   show figure.where(kind: kind): set block(breakable: true)
 
   // Layout each of the solutions.
-  for item in map_if(
+  for item in map-if(
     final-state.items.at(identifier),
     env.group,
     x => x.at(group, default: ()),
@@ -238,7 +238,7 @@
     #show figure.where(kind: kind): it => {
       let kind = global-name(
         "kind",
-        map_or(group, x => identifier + "#" + group, identifier),
+        map-or(group, x => identifier + "#" + group, identifier),
         "question",
       )
       let number = counter(figure.where(kind: kind)).display(at: label(
