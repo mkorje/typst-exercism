@@ -5,7 +5,7 @@
   text(blue, underline[numbering pattern or function]),
 )
 #let docs = tidy.parse-module(
-  read("src/internal.typ"),
+  read("/src/internal.typ"),
   scope: (numbering-type: numbering-type),
   name: "Manual",
 )

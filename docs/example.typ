@@ -1,4 +1,4 @@
-#import "src/lib.typ" as exercism
+#import "/src/lib.typ" as exercism
 #set page(width: 20cm, height: auto, margin: 1em)
 #set text(size: 1.5em)
 

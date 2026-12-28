@@ -9,4 +9,4 @@ repository = "https://github.com/mkorje/typst-exercism"
 keywords = ["exercises", "solutions", "problems", "questions", "answers"]
 categories = ["model", "scripting", "book"]
 compiler = "0.15.0"
-exclude = ["example.svg", "example.typ", "manual.pdf", "manual.typ"]
+exclude = ["docs"]

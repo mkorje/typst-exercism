@@ -4,7 +4,7 @@ A Typst package to organise exercises and defer their solutions.
 
 ## Example usage
 
-See the [manual](./manual.pdf) for more details.
+See the [manual](./docs/manual.pdf) for more details.
 
 ```typ
 #import "@preview/exercism:1.1.0"
@@ -52,7 +52,7 @@ See @fermat.
 })
 ```
 
-![Rendered output of the example Typst code](./example.svg)
+![Rendered output of the example Typst code](./docs/example.svg)
 
 ## Similar packages
 

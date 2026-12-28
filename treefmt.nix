@@ -3,8 +3,8 @@
 
   settings.global.excludes = [
     ".envrc"
-    "example.svg"
-    "manual.pdf"
+    "docs/example.svg"
+    "docs/manual.pdf"
   ];
 
   programs.mdformat.enable = true;
