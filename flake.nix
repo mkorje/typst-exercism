@@ -77,6 +77,15 @@
             @preview/${manifest.package.name}:${manifest.package.version}
           touch $out
         '';
+
+        tests = pkgs.runCommand "tytanic" { } ''
+          ${pkgs.lib.getExe tytanic.packages.${pkgs.stdenv.hostPlatform.system}.default} run \
+            --root ${self} \
+            --no-export-ephemeral \
+            --warnings promote \
+            --package-cache-path ${pkgs.typst.withPackages (p: [ p.digestify_0_2_0 ])}/lib/typst/packages
+          touch $out
+        '';
       });
     };
 }
