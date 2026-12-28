@@ -3,7 +3,6 @@
 
   settings.global.excludes = [
     ".envrc"
-    "LICENSE.txt"
     "example.svg"
     "manual.pdf"
   ];
