@@ -1,5 +1,6 @@
-#import "/src/lib.typ" as exercism
-#set page(width: 10cm, height: auto, margin: 1em)
+#import "src/lib.typ" as exercism
+#set page(width: 20cm, height: auto, margin: 1em)
+#set text(size: 1.5em)
 
 #show ref: exercism.show-ref
 
