@@ -8,6 +8,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    package-check = {
+      url = "github:typst/package-check";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     tytanic = {
       url = "github:mkorje/tytanic";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -21,6 +26,7 @@
       nixpkgs,
       systems,
       treefmt-nix,
+      package-check,
       tytanic,
     }:
     let
@@ -61,6 +67,16 @@
 
       checks = eachSystem (pkgs: {
         formatting = treefmtEval.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
+
+        package = pkgs.runCommand "package-check" { } ''
+          ${package-check.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/typst-package-check check \
+            --offline \
+            --package-path ${
+              pkgs.typst.withPackages (_: [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ])
+            }/lib/typst/packages \
+            @preview/${manifest.package.name}:${manifest.package.version}
+          touch $out
+        '';
       });
     };
 }

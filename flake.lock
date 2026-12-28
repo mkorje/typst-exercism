@@ -86,9 +86,30 @@
         "type": "github"
       }
     },
+    "package-check": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797957254,
+        "narHash": "sha256-+xcPDwdL+vd/FsnCldQCmsLJaRwgTfzrVrCWvceOMUg=",
+        "owner": "typst",
+        "repo": "package-check",
+        "rev": "330b6410e0fc3bf400645170dde08d767b184eab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "typst",
+        "repo": "package-check",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
+        "package-check": "package-check",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix",
         "tytanic": "tytanic"
