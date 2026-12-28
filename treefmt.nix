@@ -5,6 +5,7 @@
     ".envrc"
     "docs/example.svg"
     "docs/manual.pdf"
+    "tests/*/ref/*"
   ];
 
   programs.mdformat.enable = true;
