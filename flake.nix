@@ -35,8 +35,26 @@
           )
         );
       treefmtEval = eachSystem (pkgs: treefmt-nix.lib.evalModule pkgs ./treefmt.nix);
+      manifest = nixpkgs.lib.importTOML ./typst.toml;
     in
     {
+      packages = eachSystem (pkgs: {
+        default = pkgs.buildTypstPackage {
+          pname = manifest.package.name;
+          inherit (manifest.package) version;
+          src = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions (map (file: ./${file}) manifest.tool.universe.files);
+          };
+          typstDeps = [ pkgs.typstPackages.digestify_0_2_0 ];
+          meta = {
+            inherit (manifest.package) description;
+            homepage = manifest.package.repository;
+            license = pkgs.lib.getLicenseFromSpdxId manifest.package.license;
+          };
+        };
+      });
+
       devShells = eachSystem (pkgs: {
         default = pkgs.mkShell {
           packages = [

@@ -10,3 +10,13 @@ keywords = ["exercises", "solutions", "problems", "questions", "answers"]
 categories = ["model", "scripting", "book"]
 compiler = "0.15.0"
 exclude = ["docs"]
+
+[tool.universe]
+files = [
+  "LICENSE",
+  "README.md",
+  "docs/example.svg",
+  "docs/manual.pdf",
+  "src",
+  "typst.toml",
+]
