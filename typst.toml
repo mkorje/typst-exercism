@@ -11,6 +11,9 @@ categories = ["model", "scripting", "book"]
 compiler = "0.15.0"
 exclude = ["docs"]
 
+[tool.package-check]
+targets = ["paged", "html"]
+
 [tool.universe]
 files = [
   "LICENSE",

@@ -1,0 +1,26 @@
+name: Checks
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
+        with:
+          # The cache can't restore the links that this makes.
+          extra-conf: auto-optimise-store = false
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
+        with:
+          primary-key: nix-${{ github.workflow }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-
+      - run: nix flake check

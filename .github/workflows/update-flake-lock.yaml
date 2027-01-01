@@ -1,0 +1,19 @@
+name: Update flake.lock file
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "22 1 * * 1"
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: update-flake-lock
+jobs:
+  update-flake-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
+      - uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
