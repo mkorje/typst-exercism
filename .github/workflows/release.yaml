@@ -33,7 +33,7 @@ jobs:
         with:
           primary-key: nix-${{ github.workflow }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: nix-
-      - uses: mkorje/typst-package-nix@v1 # zizmor: ignore[unpinned-uses]
+      - uses: mkorje/typst-package-nix@f1844813d1dc67ecc94a96681e0574ef2642fa2c # v1.0.0
         with:
           version: ${{ inputs.version }}
           dry-run: ${{ inputs.dry-run }}
