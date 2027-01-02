@@ -51,7 +51,7 @@
         default = typst-package-nix.lib.mkTypstPackage {
           inherit pkgs;
           src = ./.;
-          typstDeps = [ ];
+          testDeps = [ pkgs.typstPackages.layout-ltd_0_1_0 ];
         };
       });
 

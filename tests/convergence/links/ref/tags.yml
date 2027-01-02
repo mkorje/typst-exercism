@@ -1,0 +1,148 @@
+- Tag: P
+  /K:
+    - Content: page=0 mcid=0
+    - Tag: Link
+      /K:
+        - Content: page=0 mcid=1
+        - Annotation: page=0 subtype=Link
+          /Contents: "Exercise 2"
+    - Content: page=0 mcid=2
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=3
+        - Annotation: page=0 subtype=Link
+          /Contents: "Exercise 1"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=4
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=5
+        - Annotation: page=0 subtype=Link
+          /Contents: "Exercise 2"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=6
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=7
+        - Annotation: page=0 subtype=Link
+          /Contents: "Exercise 1"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=8
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=9
+        - Annotation: page=0 subtype=Link
+          /Contents: "Exercise 2"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=10
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=11
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 1a"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=12
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=13
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 1b"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=14
+- Tag: P
+  /K:
+    - Content: page=0 mcid=15
+    - Tag: Link
+      /K:
+        - Content: page=0 mcid=16
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 1b"
+    - Content: page=0 mcid=17
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=18
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 2a"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=19
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=20
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 1a"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=21
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=22
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 1b"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=23
+- Tag: Div
+  /Placement: Block
+  /K:
+    - Tag: Link
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=24
+        - Annotation: page=0 subtype=Link
+          /Contents: "Problem 2a"
+    - Tag: Span
+      /Placement: Block
+      /K:
+        - Content: page=0 mcid=25
