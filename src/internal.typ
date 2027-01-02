@@ -12,9 +12,8 @@
 ///
 /// Returns the function to be used when creating instances of this
 /// environment. If two arguments are provided when called, then the first is
-/// the question and the second the solution. If three arguments are provided,
-/// then the first is the title, the second the question, and the third the
-/// solution.
+/// the question and the second the solution. The solution can be omitted and
+/// an optional named title argument can always be provided.
 ///
 /// The returned function leaves a metadata record of the instance where it is
 /// created (which can be labelled, see @show-ref) for @exercises to find.
@@ -46,14 +45,14 @@
 ) = {
   return (..args) => {
     // Get the exercise's title, question, and solution.
-    let args = args.pos()
-    let item = if args.len() == 2 {
-      (title: none, question: args.at(0), solution: args.at(1))
-    } else if args.len() == 3 {
-      (title: args.at(0), question: args.at(1), solution: args.at(2))
-    } else {
-      error("expected either two or three arguments")
+    if args.pos().len() not in (1, 2) {
+      error("expected either one or two arguments")
     }
+    let item = (
+      title: args.at("title", default: none),
+      question: args.at(0),
+      solution: args.at(1, default: none),
+    )
 
     metadata((
       prefix: global-prefix,
@@ -130,6 +129,22 @@
         ("position", str(position))
       }
 
+      let solution = if x.value.item.solution != none {
+        (
+          kind: global-name("kind", ..kind-id, "solution"),
+          label: std.label(global-name("solution", identifier, ..label-id)),
+          arguments: std.arguments(
+            x.value.item.solution,
+            supplement: x.value.environment.supplement,
+            numbering: map(number, x => (..) => x),
+            placement: none,
+            caption: x.value.item.title,
+            gap: 0em,
+            outlined: false,
+          ),
+        )
+      }
+
       (
         question: (
           kind: global-name("kind", ..kind-id, "question"),
@@ -145,19 +160,7 @@
           ),
         ),
 
-        solution: (
-          kind: global-name("kind", ..kind-id, "solution"),
-          label: std.label(global-name("solution", identifier, ..label-id)),
-          arguments: std.arguments(
-            x.value.item.solution,
-            supplement: x.value.environment.supplement,
-            numbering: map(number, x => (..) => x),
-            placement: none,
-            caption: x.value.item.title,
-            gap: 0em,
-            outlined: false,
-          ),
-        ),
+        solution: solution,
       )
     })
 }
@@ -184,7 +187,7 @@
       it.supplement,
       (it.numbering)(),
       map(it.caption, x => x.body),
-      exercise.solution.label,
+      map(exercise.solution, x => x.label),
     )
   }
 
@@ -207,7 +210,7 @@
   /// See @formatting for more information.
   /// -> function
   formatting,
-) = {
+) = if exercise.solution != none {
   // Undo show-set rules on figures.
   show figure.where(kind: exercise.solution.kind): set align(start)
   show figure.where(kind: exercise.solution.kind): set block(breakable: true)
@@ -282,7 +285,7 @@
   title,
   /// Label pointing to the accompanying solution (question) of the current
   /// question (solution).
-  /// -> label
+  /// -> none | label
   opposite,
 ) = {}
 

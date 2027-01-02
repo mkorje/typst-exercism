@@ -11,7 +11,7 @@
 
 #let exercise = exercism.new("exercise", supplement: [Exercise])
 
-#exercise[Primes][Is 57 prime?][No, it is 3 times 19.] <primes>
+#exercise(title: [Primes])[Is 57 prime?][No, it is 3 times 19.] <primes>
 
 #exercise[
   Consider the first few squares.
@@ -24,6 +24,8 @@
   Their differences are 3 and 5.
 ]
 
+#exercise[What is 9 + 10?]
+
 See @primes, or @primes[Problem].
 
 #context exercism.questions(
@@ -31,7 +33,7 @@ See @primes, or @primes[Problem].
   (body, supplement, number, title, solution) => block[
     #supplement #number#if title != none [ (#title)]. #body
 
-    #link(solution)[Solution]
+    #if solution != none { link(solution)[Solution] }
   ],
 )
 

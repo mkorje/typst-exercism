@@ -9,7 +9,7 @@
   supplement: [Exercise],
 )
 
-#exercise[Fermat's Last Theorem][
+#exercise(title: [Fermat's Last Theorem])[
   Prove that $x^n + y^n = z^n$, where $n >= 3$, has no non-trivial solutions $x, y, z in ZZ$.
 ][
   The truly marvelous proof of this is unable to be contained within this small document.

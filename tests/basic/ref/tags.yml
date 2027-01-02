@@ -61,16 +61,22 @@
 - Tag: Div
   /Placement: Block
   /K:
+    - Tag: P
+      /K:
+        - Content: page=0 mcid=13
+- Tag: Div
+  /Placement: Block
+  /K:
     - Tag: Link
       /Placement: Block
       /K:
-        - Content: page=0 mcid=13
+        - Content: page=0 mcid=14
         - Annotation: page=0 subtype=Link
           /Contents: "Exercise 1"
     - Tag: Span
       /Placement: Block
       /K:
-        - Content: page=0 mcid=14
+        - Content: page=0 mcid=15
 - Tag: Div
   /Placement: Block
   /K:
@@ -78,10 +84,10 @@
       /K:
         - Tag: Link
           /K:
-            - Content: page=0 mcid=15
+            - Content: page=0 mcid=16
             - Annotation: page=0 subtype=Link
               /Contents: "Exercise 2"
-        - Content: page=0 mcid=16
+        - Content: page=0 mcid=17
     - Tag: P
       /K:
-        - Content: page=0 mcid=17
+        - Content: page=0 mcid=18
