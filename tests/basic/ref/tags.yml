@@ -25,7 +25,7 @@
           /K:
             - Content: page=0 mcid=6
             - Annotation: page=0 subtype=Link
-              /Contents: "Exercise, page 1"
+              /Contents: "Exercise 1"
 - Tag: Div
   /Placement: Block
   /K:
@@ -57,7 +57,7 @@
           /K:
             - Content: page=0 mcid=12
             - Annotation: page=0 subtype=Link
-              /Contents: "Exercise, page 1"
+              /Contents: "Exercise 2"
 - Tag: Div
   /Placement: Block
   /K:

@@ -1,13 +1,11 @@
-#import "utils.typ": (
-  and-then, error, global-name, global-prefix, hash, map, map-if, map-or,
-)
+#import "utils.typ": error, global-name, global-prefix, map
 
-#let global-state = state(
-  global-name("global-state"),
-  (
-    envs: (:),
-    items: (:),
-  ),
+// Whether the passed content is an exercise's metadata record.
+#let is-exercise(it) = (
+  it != none
+    and it.func() == metadata
+    and type(it.value) == dictionary
+    and it.value.at("prefix", default: none) == global-prefix
 )
 
 /// Create a new exercise environment.
@@ -17,9 +15,14 @@
 /// the question and the second the solution. If three arguments are provided,
 /// then the first is the title, the second the question, and the third the
 /// solution.
+///
+/// The returned function leaves a metadata record of the instance where it is
+/// created (which can be labelled, see @show-ref) for @exercises to find.
 /// -> function
 #let new(
   /// A unique key for the environment.
+  ///
+  /// It is the responsibility of the caller to ensure this is unique.
   /// -> str
   identifier,
   /// The environment's supplement.
@@ -29,6 +32,9 @@
   /// -> none | content | function
   supplement: none,
   /// How to number the environment. Accepts a #numbering-type.
+  ///
+  /// If a function is specified, it is called with the context of where the
+  /// instance was created.
   /// -> none | str | function
   numbering: "1",
   /// Whether to further separate instances of this environment into groups
@@ -49,56 +55,16 @@
       error("expected either two or three arguments")
     }
 
-    // Unique key for the exercise.
-    item.hash = hash(item)
-
-    // Store the exercise in the global state.
-    context {
-      let group = map(group, x => x(here()))
-
-      let update(state) = {
-        if identifier not in state.envs.keys() {
-          state.envs.insert(identifier, (
-            supplement: supplement,
-            numbering: numbering,
-            group: false,
-          ))
-          state.items.insert(identifier, (item,))
-        } else {
-          state.items.at(identifier) += (item,)
-        }
-        state
-      }
-
-      let update-group(state) = {
-        if identifier not in state.envs.keys() {
-          state.envs.insert(identifier, (
-            supplement: supplement,
-            numbering: numbering,
-            group: true,
-          ))
-          state.items.insert(identifier, (:))
-        }
-        if group not in state.items.at(identifier).keys() {
-          state.items.at(identifier).insert(group, (item,))
-        } else {
-          state.items.at(identifier).at(group) += (item,)
-        }
-        state
-      }
-
-      global-state.update(state => {
-        if group == none {
-          update(state)
-        } else {
-          update-group(state)
-        }
-      })
-    }
-
-    // Make a label for the exercise attach to this fake metadata which will
-    // get redirected to the actual element later on.
-    metadata(global-name("env", identifier, item.hash))
+    metadata((
+      prefix: global-prefix,
+      environment: (
+        identifier: identifier,
+        supplement: supplement,
+        numbering: numbering,
+        group: group,
+      ),
+      item: item,
+    ))
   }
 }
 
@@ -108,6 +74,161 @@
   /// -> location
   location,
 ) = {}
+
+/// Get an environment's exercises, in order.
+///
+/// The returned dictionary structure is unstable and can change. It is
+/// unlikely you need to use this, see @solutions and @questions instead.
+///
+/// Requires ```typc context```.
+/// -> array
+#let exercises(
+  /// Key of the environment to use.
+  /// -> str
+  identifier,
+  /// If @new.group was specified when creating the environment, then a
+  /// specific instance of the value returned by @new.group must be given.
+  /// -> none | str
+  group: none,
+) = {
+  // Get all the exercises for the environment with the given identifier.
+  let exercises = query(metadata).filter(x => (
+    is-exercise(x) and x.value.environment.identifier == identifier
+  ))
+
+  // Error out if group is not specified when required.
+  if group == none and exercises.any(x => x.value.environment.group != none) {
+    error("env '" + identifier + "' requires a group to be specified")
+  }
+
+  exercises
+    .enumerate()
+    .filter(((_, x)) => (
+      group == none or (x.value.environment.group)(x.location()) == group
+    ))
+    .enumerate(start: 1)
+    .map(((n, (position, x))) => {
+      let label = x.at("label", default: none)
+
+      // Trick to save a layout iteration by not using the figure's counter.
+      let number = if x.value.environment.numbering != none {
+        counter(global-name("context")).display(
+          (..) => numbering(x.value.environment.numbering, n),
+          at: x.location(),
+        )
+      }
+
+      let kind-id = if group != none {
+        (identifier, group)
+      } else {
+        (identifier,)
+      }
+
+      let label-id = if label != none {
+        ("label", str(label))
+      } else {
+        ("position", str(position))
+      }
+
+      (
+        question: (
+          kind: global-name("kind", ..kind-id, "question"),
+          label: std.label(global-name("question", identifier, ..label-id)),
+          arguments: std.arguments(
+            x.value.item.question,
+            supplement: x.value.environment.supplement,
+            numbering: map(number, x => (..) => x),
+            placement: none,
+            caption: x.value.item.title,
+            gap: 0em,
+            outlined: false,
+          ),
+        ),
+
+        solution: (
+          kind: global-name("kind", ..kind-id, "solution"),
+          label: std.label(global-name("solution", identifier, ..label-id)),
+          arguments: std.arguments(
+            x.value.item.solution,
+            supplement: x.value.environment.supplement,
+            numbering: map(number, x => (..) => x),
+            placement: none,
+            caption: x.value.item.title,
+            gap: 0em,
+            outlined: false,
+          ),
+        ),
+      )
+    })
+}
+
+/// Display an exercise's question.
+/// -> content
+#let question(
+  /// One of the exercises returned by @exercises.
+  /// -> dictionary
+  exercise,
+  /// How to format the question.
+  ///
+  /// See @formatting for more information.
+  /// -> function
+  formatting,
+) = {
+  // Undo show-set rules on figures.
+  show figure.where(kind: exercise.question.kind): set align(start)
+  show figure.where(kind: exercise.question.kind): set block(breakable: true)
+
+  show figure.where(kind: exercise.question.kind): it => {
+    formatting(
+      it.body,
+      it.supplement,
+      (it.numbering)(),
+      map(it.caption, x => x.body),
+      exercise.solution.label,
+    )
+  }
+
+  [
+    #figure(
+      kind: exercise.question.kind,
+      ..exercise.question.arguments,
+    ) #exercise.question.label
+  ]
+}
+
+/// Display an exercise's solution.
+/// -> content
+#let solution(
+  /// One of the exercises returned by @exercises.
+  /// -> dictionary
+  exercise,
+  /// How to format the solution.
+  ///
+  /// See @formatting for more information.
+  /// -> function
+  formatting,
+) = {
+  // Undo show-set rules on figures.
+  show figure.where(kind: exercise.solution.kind): set align(start)
+  show figure.where(kind: exercise.solution.kind): set block(breakable: true)
+
+  show figure.where(kind: exercise.solution.kind): it => {
+    formatting(
+      it.body,
+      it.supplement,
+      (it.numbering)(),
+      map(it.caption, x => x.body),
+      exercise.question.label,
+    )
+  }
+
+  [
+    #figure(
+      kind: exercise.solution.kind,
+      ..exercise.solution.arguments,
+    ) #exercise.solution.label
+  ]
+}
 
 /// Display all the collected questions with the given formatting.
 ///
@@ -126,63 +247,7 @@
   /// specific instance of the value returned by @new.group must be given.
   /// -> none | str
   group: none,
-) = {
-  // Get all the questions for the env with the given identifier.
-  let final-state = global-state.final()
-
-  // Get information about this env.
-  let env = final-state.envs.at(identifier, default: none)
-  if env == none {
-    // Do nothing if this env doesn't exist.
-    return
-  }
-
-  // Error out if group is not specified when required.
-  if env.group and group == none {
-    error("env '" + identifier + "' requires a group to be specified")
-  }
-  let group = and-then(env.group, group)
-
-  // Unique figure kind for this env.
-  let kind = global-name(
-    "kind",
-    map-or(group, x => identifier + "#" + group, identifier),
-    "question",
-  )
-
-  // Undo show-set rules on figures.
-  show figure.where(kind: kind): set align(start)
-  show figure.where(kind: kind): set block(breakable: true)
-
-  // Layout each of the questions.
-  for item in map-if(
-    final-state.items.at(identifier),
-    env.group,
-    x => x.at(group, default: ()),
-  ) [
-    #show figure.where(kind: kind): it => {
-      let number = map(it.numbering, x => it.counter.display(x))
-      formatting(
-        it.body,
-        it.supplement,
-        number,
-        map(it.caption, x => x.body),
-        label(global-name("solution", identifier, item.hash)),
-      )
-    }
-    #figure(
-      item.question,
-      kind: kind,
-      supplement: env.supplement,
-      numbering: env.numbering,
-      placement: none,
-      caption: item.title,
-      gap: 0em,
-      outlined: false,
-    )
-    #label(global-name("question", identifier, item.hash))
-  ]
-}
+) = for x in exercises(identifier, group: group) { question(x, formatting) }
 
 /// Display all the collected solutions with the given formatting.
 ///
@@ -201,70 +266,7 @@
   /// specific instance of the value returned by @new.group must be given.
   /// -> none | str
   group: none,
-) = {
-  // Get all the solutions for the env with the given identifier.
-  let final-state = global-state.final()
-
-  // Get information about this env.
-  let env = final-state.envs.at(identifier, default: none)
-  if env == none {
-    // Do nothing if this env doesn't exist.
-    return
-  }
-
-  // Error out if group is not specified when required.
-  if env.group and group == none {
-    error("env '" + identifier + "' requires a group to be specified")
-  }
-  let group = and-then(env.group, group)
-
-  // Unique figure kind for this env.
-  let kind = global-name(
-    "kind",
-    map-or(group, x => identifier + "#" + group, identifier),
-    "solution",
-  )
-
-  // Undo show-set rules on figures.
-  show figure.where(kind: kind): set align(start)
-  show figure.where(kind: kind): set block(breakable: true)
-
-  // Layout each of the solutions.
-  for item in map-if(
-    final-state.items.at(identifier),
-    env.group,
-    x => x.at(group, default: ()),
-  ) [
-    #show figure.where(kind: kind): it => {
-      let kind = global-name(
-        "kind",
-        map-or(group, x => identifier + "#" + group, identifier),
-        "question",
-      )
-      let number = counter(figure.where(kind: kind)).display(at: label(
-        global-name("question", identifier, item.hash),
-      ))
-      formatting(
-        it.body,
-        it.supplement,
-        number,
-        map(it.caption, x => x.body),
-        label(global-name("question", identifier, item.hash)),
-      )
-    }
-    #figure(
-      item.solution,
-      kind: kind,
-      supplement: env.supplement,
-      numbering: none,
-      placement: none,
-      caption: item.title,
-      gap: 0em,
-      outlined: false,
-    )
-    #label(global-name("solution", identifier, item.hash))
-  ]
-}
+) = for x in exercises(identifier, group: group) { solution(x, formatting) }
 
 /// Type signature of the function expected in @questions.formatting and
 /// @solutions.formatting.
@@ -288,33 +290,24 @@
 ///
 /// Should be applied with ```typ #show ref: show-ref``` at the start of the
 /// document.
+///
+/// Note that the label itself isn't redirected, and if queried directly will
+/// point to the metadata left where the exercise was created.
 /// -> ref
 #let show-ref(
   /// -> ref
   it,
 ) = {
-  // Do we have a sequence?
-  if it.element == none or it.element.func() != [].func() {
-    return it
-  }
-
-  // Is the last child metadata?
-  let last = it.element.children.at(-1, default: none)
-  if last == none or last.func() != metadata {
-    return it
-  }
-
-  // Check the metadata to see whether we should hijack this reference.
-  let fields = last.value.split(":")
-  let prefix = fields.at(0, default: none)
-  if prefix == none or prefix != global-prefix or fields.at(1) != "env" {
-    return it
-  }
+  if not is-exercise(it.element) { return it }
 
   // Redirect reference target to the correct element.
-  let (env, hash) = (fields.at(2), fields.at(3))
   ref(
-    label(global-name("question", env, hash)),
+    label(global-name(
+      "question",
+      it.element.value.environment.identifier,
+      "label",
+      str(it.target),
+    )),
     supplement: it.supplement,
     form: it.form,
   )

@@ -1,1 +1,3 @@
-#import "internal.typ": new, questions, show-ref, solutions
+#import "internal.typ": (
+  exercises, new, question, questions, show-ref, solution, solutions,
+)
